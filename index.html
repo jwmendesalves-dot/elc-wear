@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELC WEAR — Seu estilo, sua identidade</title>
+<meta name="description" content="ELC WEAR: vista sua essência, eleve sua autoestima. Loja de roupas criada em 10 de novembro de 2026.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dcdfd6;--panel:#e3e1df;--ink:#101211;--cream:#d7d1c4;--nav:50px;--line:rgba(16,18,17,.14)}
+*{box-sizing:border-box;margin:0}
+html{background:#060606}
+body{font:400 12px/1.4 Inter,system-ui,sans-serif;color:var(--ink);overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.caps{text-transform:uppercase;letter-spacing:.08em}
+
+/* scanline texture over everything, dialog included (top layer needs its own) */
+body::after,dialog::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+
+/* hero: fixed behind, the grid scrolls over it */
+.hero{position:fixed;inset:0;background:#060606;overflow:hidden}
+.hero img,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,2.2));will-change:transform}
+.hero .meta{position:absolute;color:#fff;opacity:var(--m,1)}
+.meta.tl{top:28px;left:40px;display:flex;gap:28px;opacity:calc(var(--m,1)*.6)}
+.meta.tr{top:28px;right:40px}
+.meta.bl{left:40px;bottom:calc(13.5vw + 30px)}
+.meta.br{right:40px;bottom:calc(13.5vw + 30px);font-size:14px}
+.spacer{height:300vh}
+
+.mark{position:fixed;z-index:6;left:50%;top:0;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;
+  font:800 20px/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.04em;color:var(--cream);transition:color .2s}
+.mark sup{font-size:.22em;vertical-align:top;position:relative;top:.25em;margin-left:.1em;font-weight:500;letter-spacing:0}
+.nav-on .mark{color:var(--ink)}
+
+.nav{position:fixed;z-index:5;inset:0 0 auto;height:var(--nav);padding:0 40px;display:flex;justify-content:space-between;align-items:center;
+  background:#e6e7e1;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.nav-on .nav{opacity:1;visibility:visible}
+.nav div{display:flex;gap:28px}
+
+/* product grid */
+.grid{position:relative;z-index:1;background:var(--bg);padding:var(--nav) 0 6vw;min-height:100vh}
+.row{overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+.row.drag{cursor:grabbing}
+.track{display:flex;width:max-content;will-change:transform}
+.item{width:12.5vw;height:18vw;display:flex;justify-content:center;padding:1.4vw 0;cursor:inherit}
+.fig{height:100%;aspect-ratio:4/9;background:var(--s) calc(var(--i)*100%/3) 0/400% 100% no-repeat var(--bg);background-blend-mode:multiply}
+
+.tip{position:fixed;z-index:8;left:0;top:0;pointer-events:none;background:#eeeeea;padding:6px 10px;font-size:10px;opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+
+/* product view */
+dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;color:var(--ink);
+  background:transparent;transition:background .35s;overflow:clip}
+dialog::backdrop{background:none}
+dialog.in{background:var(--bg)}
+.pdp{display:grid;grid-template-columns:67fr 33fr;height:100%}
+.stage{position:relative}
+.dmark{position:absolute;top:calc(var(--nav)/2);left:50vw;transform:translate(-50%,-50%);opacity:0;
+  font:800 20px/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.04em;transition:left .5s .35s cubic-bezier(.6,0,.2,1),transform .5s .35s cubic-bezier(.6,0,.2,1),opacity .2s}
+.in .dmark{left:40px;transform:translate(0,-50%);opacity:1}
+.fly{position:fixed;transition:all .5s .35s cubic-bezier(.6,0,.2,1)}
+.panel{background:var(--panel);border-left:1px solid var(--line);padding:22px 45px 40px;display:flex;flex-direction:column;overflow-y:auto;
+  transform:translateX(100%);transition:transform .5s .35s cubic-bezier(.6,0,.2,1)}
+.in .panel{transform:none}
+.panel header{display:flex;justify-content:space-between;gap:16px}
+.panel header div{display:flex;gap:20px}
+.panel h2{font:500 17px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-top:90px}
+.price{font-size:17px}
+.sizes{display:grid;grid-template-columns:repeat(5,1fr);border:0;padding:0;margin:50px 0 12px;border-bottom:1px solid var(--line)}
+.sizes label{height:45px;display:grid;place-items:center;border-left:1px solid var(--line);cursor:pointer}
+.sizes label:first-of-type{border-left:0}
+.sizes input{position:absolute;opacity:0;pointer-events:none}
+.sizes input:checked+label{background:var(--ink);color:#fff}
+.sizes input:focus-visible+label{outline:2px solid var(--ink);outline-offset:-4px}
+.add{flex:none;height:45px;background:var(--ink);color:#fff;margin-bottom:45px}
+details{border-top:1px solid var(--line);padding:14px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr}
+summary::-webkit-details-marker{display:none}
+details p{margin:10px 0 0 44px;max-width:34ch;opacity:.75}
+.notes{margin:auto 0 0 44px;padding-top:40px;list-style:none;opacity:.8}
+
+/* about: brand story on black, matches the chrome logo */
+.about{position:relative;z-index:1;background:#060606;color:#e9e9e6;padding:12vw 40px;display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
+.about img{width:100%;max-width:460px;height:auto;justify-self:center}
+.about h2{font:800 clamp(28px,4vw,56px)/1 Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:-.03em;margin-bottom:28px}
+.about p{font-size:15px;line-height:1.6;max-width:46ch;margin-bottom:14px;color:#b9b9b4}
+.about .cta{display:flex;gap:12px;margin:28px 0}
+.about .cta a{border:1px solid currentColor;padding:12px 20px}
+.about .sign{color:inherit;font-size:12px;margin:0}
+
+@media (max-width:800px){
+  .about{grid-template-columns:1fr;padding:20vw 20px}
+  .about h2{font-size:clamp(20px,7.5vw,40px);overflow-wrap:anywhere}
+  .meta.bl{left:20px}.meta.br{right:auto;left:20px;bottom:calc(13.5vw + 54px)}
+  .nav a:nth-child(2),.nav div:last-child a{display:none} /* wordmark needs the room */
+  .item{width:25vw;height:36vw;padding:3vw 0}
+  .meta.tl,.nav div{gap:14px}
+  .meta.tl{left:20px}.meta.tr{top:58px;right:auto;left:20px}.nav{padding:0 20px}
+  .pdp{grid-template-columns:1fr;grid-template-rows:42% 58%}
+  .panel{border-left:0;border-top:1px solid var(--line);padding:18px 22px 30px;transform:translateY(100%)}
+  .panel h2{margin-top:28px}.sizes{margin-top:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+
+<div class="hero" aria-hidden="true">
+  <img id="h1" src="assets/hero-1.jpg" alt="">
+  <video id="hv" poster="assets/hero-1.jpg" muted playsinline preload="auto"></video>
+  <div class="meta tl"><span>Loja</span><span>Coleções</span><span>Sobre</span><span>Sacola (<span class="bag">0</span>)</span></div>
+  <div class="meta tr caps">Vista sua essência,<br>eleve sua autoestima</div>
+  <div class="meta bl caps">Desde 10.11.2026</div>
+  <div class="meta br">Conheça as novidades ↗</div>
+</div>
+
+<h1 class="mark" id="mark">ELC WEAR</h1>
+
+<nav class="nav" aria-label="Principal">
+  <div><a href="#shop">Loja</a><a href="#shop">Coleções</a></div>
+  <div><a href="#sobre">Sobre</a><span>Sacola (<span class="bag">0</span>)</span></div>
+</nav>
+
+<div class="spacer"></div>
+
+<main class="grid" id="shop"></main>
+
+<section class="about" id="sobre">
+  <img src="assets/logo.jpg" alt="Logo ELC WEAR: letras ELC em metal com coroa" width="640" height="641" loading="lazy">
+  <div>
+    <h2>Vista sua essência, eleve sua autoestima!</h2>
+    <p>Seja bem-vindo à ELC WEAR, sua nova loja de roupas, criada em 10 de novembro de 2026, com o propósito de trazer estilo, qualidade e personalidade para o seu dia a dia!</p>
+    <p>Chegamos com novidades incríveis para quem gosta de se vestir bem, acompanhar as tendências e expressar sua própria identidade através da moda.</p>
+    <p>Mais do que roupas, queremos proporcionar confiança, estilo e autoestima em cada escolha.</p>
+    <p>A novidade chegou, e você faz parte dela!</p>
+    <p>Siga nossas redes sociais, conheça nossas novidades e faça já o seu pedido.</p>
+    <!-- TODO: trocar href pelos links reais das redes e do pedido -->
+    <div class="cta caps"><a href="#">Instagram</a><a href="#">Fazer pedido</a></div>
+    <p class="sign caps">ELC WEAR – Seu estilo, sua identidade!</p>
+  </div>
+</section>
+
+<div class="tip caps" id="tip"></div>
+
+<dialog id="dlg" aria-labelledby="pTitle">
+  <div class="pdp">
+    <div class="stage" id="stage"><div class="dmark" aria-hidden="true">ELC WEAR</div></div>
+    <div class="fly fig" id="fly"></div>
+    <section class="panel">
+      <header>
+        <span>Arquivo&nbsp; / &nbsp;<span id="pCrumb"></span></span>
+        <div class="caps"><span>Sacola (<span class="bag">0</span>)</span><button class="caps" id="close">Fechar</button></div>
+      </header>
+      <h2 id="pTitle"></h2>
+      <p class="price caps" id="pPrice"></p>
+      <fieldset class="sizes" id="sizes"><legend hidden>Tamanho</legend></fieldset>
+      <button class="add caps" id="add">Adicionar à sacola</button>
+      <details name="acc" open><summary class="caps"><span>I.</span>Descrição</summary><p id="pDesc"></p></details>
+      <details name="acc"><summary class="caps"><span>II.</span>Material</summary><p>Algodão encorpado, lavado depois de pronto. Produção em pequenos lotes.</p></details>
+      <details name="acc"><summary class="caps"><span>III.</span>Modelagem</summary><p>Oversized. Peça seu tamanho de sempre para o caimento pensado.</p></details>
+      <details name="acc"><summary class="caps"><span>IV.</span>Envio e trocas</summary><p>Envio em 3 a 5 dias úteis. Troca em até 7 dias, sem uso.</p></details>
+      <ul class="notes" id="pNotes"></ul>
+    </section>
+  </div>
+</dialog>
+
+<script>
+const P=[ // sheet a = 0..3, sheet b = 4..7, left to right
+  ['Camiseta Estampada Lavada','149','Camiseta preta desbotada com estampa craquelada. Na foto com calça cargo cinza.',['Estampa craquelada','Ombro caído','Gola canelada']],
+  ['Jaqueta Bomber de Couro','899','Bomber preta de couro, corte reto e zíper pesado. Na foto com calça cargo preta.',['Couro legítimo','Zíper duplo','Barra canelada']],
+  ['Camiseta Boxy Pesada','129','Camiseta branca encorpada, larga e curta. Na foto com jeans wide leg destroyed.',['Algodão 300 g','Corte boxy','Barra invisível']],
+  ['Saia Longa Cargo','349','Saia preta longa com bolsos cargo e abertura frontal. Na foto com blusa de tule.',['Fechamento de pressão','Bolsos fole','Comprimento no tornozelo']],
+  ['Bomber Cropped','499','Bomber preta curta, acima da cintura. Na foto com minissaia.',['Corpo cropped','Bolso na manga','Nylon fosco']],
+  ['Jaqueta Jeans Destroyed','549','Jaqueta jeans azul-claro com desgaste pesado. Na foto com calça destroyed combinando.',['Rasgos abertos e desfiados','Dois bolsos com lapela','Fechamento por botões']],
+  ['Moletom com Zíper','279','Moletom cinza com zíper, felpado por dentro. Na foto com bermuda preta longa.',['Moletom felpado','Capuz duplo','Zíper de metal']],
+  ['Trench Coat Longo','999','Trench preto abaixo do joelho. Na foto com calça cinza.',['Pala de proteção','Cinto na cintura','Sem forro']],
+];
+const $=s=>document.querySelector(s), clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(p,a,b)=>clamp((p-a)/(b-a)), ease=t=>t*t*(3-2*t), lerp=(a,b,t)=>a+(b-a)*t;
+const sprite=(el,i)=>{el.style.setProperty('--s',`url(assets/sheet-${i<4?'a':'b'}.jpg)`);el.style.setProperty('--i',i%4)};
+
+// ---- scroll: wordmark shrinks into the nav, fisheye zooms out to its circle
+const mark=$('#mark'), hv=$('#hv'), root=document.documentElement; let ratio=5;
+hv.addEventListener('loadedmetadata',()=>onScroll());
+// blob URL: seeking then works even on servers without Range support (python http.server)
+fetch('assets/hero.mp4').then(r=>r.blob()).then(b=>hv.src=URL.createObjectURL(b));
+function onScroll(){
+  const H=innerHeight, p=scrollY/(2*H), t=ease(seg(p,0,.45));
+  const f0=(innerWidth-80)/ratio;
+  mark.style.fontSize=lerp(f0,20,t)+'px';
+  mark.style.top=lerp(H-f0*.42-24,25,t)+'px';
+  root.style.setProperty('--m',1-seg(p,0,.15));
+  root.style.setProperty('--z',lerp(2.2,.9,ease(seg(p,.4,.85))));
+  if(hv.duration) hv.currentTime=seg(p,.15,.6)*(hv.duration-.05); // scroll scrubs the clip
+  document.body.classList.toggle('nav-on',p>.5);
+}
+function measure(){mark.style.fontSize='100px';ratio=mark.offsetWidth/100;onScroll()}
+addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',measure);
+document.fonts.ready.then(measure); measure();
+
+// ---- grid: 3 rows, each an endless strip you can drag sideways
+const grid=$('#shop'), tip=$('#tip');
+[0,3,6].forEach(shift=>{
+  const row=document.createElement('div'); row.className='row';
+  const track=document.createElement('div'); track.className='track';
+  for(let k=0;k<24;k++){ // 3 copies of the 8 looks so the strip can wrap
+    const i=(k+shift)%8, b=document.createElement('button');
+    b.className='item'; b.dataset.i=i; b.setAttribute('aria-label',`${P[i][0]}, R$ ${P[i][1]}`);
+    if(k>=8) b.tabIndex=-1, b.setAttribute('aria-hidden','true');
+    const f=document.createElement('span'); f.className='fig'; sprite(f,i); b.append(f); track.append(b);
+  }
+  row.append(track); grid.append(row);
+  let x=0,last=null,moved=0;
+  const set=()=>{const w=track.scrollWidth/3; track.style.transform=`translateX(${((x%w)+w)%w-w}px)`};
+  set(); addEventListener('resize',set);
+  row.addEventListener('pointerdown',e=>{last=e.clientX;moved=0});
+  row.addEventListener('pointermove',e=>{
+    if(last===null||!(e.buttons&1||e.pointerType==='touch')) return;
+    const d=e.clientX-last; last=e.clientX; x+=d; moved+=Math.abs(d);
+    if(moved>5&&!row.classList.contains('drag')){row.classList.add('drag');row.setPointerCapture(e.pointerId);tip.classList.remove('on')}
+    set();
+  });
+  const up=()=>{last=null;row.classList.remove('drag')};
+  row.addEventListener('pointerup',up); row.addEventListener('pointercancel',up);
+  row.addEventListener('click',e=>{const b=e.target.closest('.item'); if(b&&moved<=5) openPdp(b)});
+});
+
+// hover label follows the cursor
+grid.addEventListener('pointermove',e=>{
+  const b=e.pointerType==='mouse'&&!e.buttons&&e.target.closest('.item');
+  tip.classList.toggle('on',!!b); if(!b) return;
+  const p=P[b.dataset.i]; tip.innerHTML=`${p[0]}<br>R$ ${p[1]}`;
+  tip.style.transform=`translate(${e.clientX+14}px,${e.clientY-8}px)`;
+});
+grid.addEventListener('pointerleave',()=>tip.classList.remove('on'));
+
+// ---- product view: clicked look flies to the stage, panel slides in
+const dlg=$('#dlg'), fly=$('#fly'), add=$('#add'), sizes=$('#sizes'); let from=null, bag=0, closing=0;
+['PP','P','M','G','GG'].forEach(s=>sizes.insertAdjacentHTML('beforeend',`<input type="radio" name="size" id="s${s}" value="${s}"><label for="s${s}">${s}</label>`));
+const place=r=>Object.assign(fly.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+function target(){const s=$('#stage').getBoundingClientRect(), h=s.height*.84, w=h*4/9;
+  return {left:s.left+(s.width-w)/2,top:s.top+(s.height-h)/2+10,width:w,height:h}}
+function openPdp(b){
+  from=b; const i=+b.dataset.i, p=P[i];
+  $('#pCrumb').textContent=$('#pTitle').textContent=p[0]; $('#pPrice').textContent='R$ '+p[1]; $('#pDesc').textContent=p[2];
+  $('#pNotes').innerHTML=p[3].concat('Cada peça veste de um jeito').map(n=>`<li>${n}</li>`).join('');
+  sizes.querySelectorAll('input').forEach(r=>r.checked=false); add.textContent='Adicionar à sacola';
+  sprite(fly,i); fly.style.transition='none'; place(b.firstChild.getBoundingClientRect());
+  tip.classList.remove('on'); dlg.showModal();
+  fly.offsetWidth; fly.style.transition=''; dlg.classList.add('in'); place(target());
+}
+function closePdp(){
+  if(closing) return; closing=1;
+  dlg.classList.remove('in'); fly.style.transitionDelay='0s'; place(from.firstChild.getBoundingClientRect());
+  setTimeout(()=>{dlg.close();fly.style.transitionDelay='';closing=0;from.focus()},550);
+}
+$('#close').onclick=closePdp;
+dlg.addEventListener('cancel',e=>{e.preventDefault();closePdp()});
+addEventListener('resize',()=>{if(dlg.open&&!closing) place(target())});
+sizes.addEventListener('change',()=>add.textContent='Adicionar à sacola');
+add.onclick=()=>{
+  const s=sizes.querySelector(':checked');
+  if(!s) return add.textContent='Escolha um tamanho';
+  add.textContent=`Adicionado — tamanho ${s.value}`;
+  bag++; document.querySelectorAll('.bag').forEach(n=>n.textContent=bag);
+};
+</script>
+</body>
+</html>
